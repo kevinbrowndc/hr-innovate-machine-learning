@@ -4,10 +4,10 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Archive next week's forecast, initialize, validate, or verify legacy SMTP
+        description: Archive weekly, generate explicitly late Nov 23 forecast, or validate
         required: true
         type: choice
-        options: [weekly, initialize, validate, verify-email]
+        options: [weekly, late-2026-11-23, initialize, validate, verify-email]
         default: weekly
   schedule:
     # Early Sunday in Cyprus (UTC+3 summer / UTC+2 winter). Both slots are safe; create-only archive is idempotent.
@@ -55,6 +55,8 @@ jobs:
         run: |
           if [ "$PILOT_MODE" = weekly ]; then
             python projects/01_ga4_traffic_forecasting/src/archive_weekly_forecast.py
+          elif [ "$PILOT_MODE" = late-2026-11-23 ]; then
+            python projects/01_ga4_traffic_forecasting/src/late_forecast_2026_11_23.py
           else
             python projects/01_ga4_traffic_forecasting/src/weekly_pilot.py "$PILOT_MODE"
           fi
