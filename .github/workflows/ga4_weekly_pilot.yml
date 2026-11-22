@@ -4,14 +4,15 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Initialize, run weekly, validate read-only, or verify SMTP without sending
+        description: Archive next week's forecast, initialize, validate, or verify legacy SMTP
         required: true
         type: choice
         options: [weekly, initialize, validate, verify-email]
         default: weekly
   schedule:
-    # 22:30 Cyprus: UTC+3 summer / UTC+2 winter. Python gates the inactive slot.
-    - cron: '30 19,20 * * 0'
+    # Early Sunday in Cyprus (UTC+3 summer / UTC+2 winter). Both slots are safe; create-only archive is idempotent.
+    # Extra hours accommodate GitHub's occasionally delayed scheduled runs.
+    - cron: '0 15,16 * * 0'
 
 permissions:
   contents: read
@@ -50,8 +51,11 @@ jobs:
           cache-dependency-path: projects/01_ga4_traffic_forecasting/requirements-pilot.txt
       - name: Install frozen pilot environment
         run: pip install -r projects/01_ga4_traffic_forecasting/requirements-pilot.txt
-      - name: Persist forecast, validate genuine records, and gate test email
-        env:
-          MPLCONFIGDIR: ${{ runner.temp }}/matplotlib
-        run: python projects/01_ga4_traffic_forecasting/src/weekly_pilot.py "$PILOT_MODE"
+      - name: Archive genuine forward forecast (no SMTP)
+        run: |
+          if [ "$PILOT_MODE" = weekly ]; then
+            python projects/01_ga4_traffic_forecasting/src/archive_weekly_forecast.py
+          else
+            python projects/01_ga4_traffic_forecasting/src/weekly_pilot.py "$PILOT_MODE"
+          fi
       # No public artifacts, raw exports, model files, charts or message bodies uploaded.
