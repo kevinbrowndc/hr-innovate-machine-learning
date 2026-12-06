@@ -9,15 +9,12 @@ on:
         type: choice
         options: [weekly, late-2026-11-23, late-2026-11-30, initialize, validate, verify-email]
         default: weekly
-  # Re-run the archive-only check when this workflow is repaired on main.
-  # The archive script still enforces the Sunday window and create-only writes.
-  push:
-    branches: [main]
-    paths: ['.github/workflows/ga4_weekly_pilot.yml']
   schedule:
-    # Early Sunday in Cyprus (UTC+3 summer / UTC+2 winter). Both slots are safe; create-only archive is idempotent.
-    # Extra hours accommodate GitHub's occasionally delayed scheduled runs.
-    - cron: '0 15,16 * * 0'
+    # Avoid GitHub's top-of-hour load. All slots are Sunday in Cyprus.
+    # The archive is create-only, so a fallback cannot replace an earlier forecast.
+    - cron: '17 15 * * 0'
+    - cron: '43 16 * * 0'
+    - cron: '29 18 * * 0'
 
 permissions:
   contents: read
