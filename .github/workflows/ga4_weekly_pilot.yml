@@ -54,9 +54,7 @@ jobs:
         run: |
           git fetch --no-tags --depth=1 origin d1487d7219a30b840f74b133455bb4d3993066da
           src=projects/01_ga4_traffic_forecasting/src
-          git restore --source=d1487d7219a30b840f74b133455bb4d3993066da -- \\
-            "$src/forecast_v3_ga4.py" "$src/weekly_pilot.py" \\
-            "$src/pilot_archive.py" "$src/pilot_email.py"
+          git restore --source=d1487d7219a30b840f74b133455bb4d3993066da -- "$src/forecast_v3_ga4.py" "$src/weekly_pilot.py" "$src/pilot_archive.py" "$src/pilot_email.py"
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
